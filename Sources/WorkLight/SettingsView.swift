@@ -140,10 +140,6 @@ struct SettingsView: View {
             get: { Double(value.wrappedValue) },
             set: { value.wrappedValue = min(max(Int($0.rounded()), range.lowerBound), range.upperBound) }
         )
-        let intBinding = Binding<Int>(
-            get: { value.wrappedValue },
-            set: { value.wrappedValue = min(max($0, range.lowerBound), range.upperBound) }
-        )
         return HStack(spacing: 8) {
             Image(systemName: icon)
                 .foregroundStyle(tint)
@@ -158,11 +154,7 @@ struct SettingsView: View {
             .labelsHidden()
             .accessibilityValue("\(value.wrappedValue)\(unit)")
             HStack(spacing: 3) {
-                TextField(title, value: intBinding, format: .number.grouping(.never))
-                    .textFieldStyle(.roundedBorder)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                    .frame(width: range.upperBound > 999 ? 56 : 44)
+                NumericField(value: value, range: range, width: range.upperBound > 999 ? 56 : 44)
                 Text(unit.trimmingCharacters(in: .whitespaces))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -186,5 +178,41 @@ struct SettingsView: View {
                 draft.normalRGB = RGB(channels: channels)?.packed ?? 0
             }
         )
+    }
+}
+
+/// Commits a typed number on submit or focus loss, so a partially typed value is never clamped
+/// mid-entry.
+private struct NumericField: View {
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let width: CGFloat
+    @State private var text: String
+    @FocusState private var focused: Bool
+
+    init(value: Binding<Int>, range: ClosedRange<Int>, width: CGFloat) {
+        _value = value
+        self.range = range
+        self.width = width
+        _text = State(initialValue: String(value.wrappedValue))
+    }
+
+    var body: some View {
+        TextField("", text: $text)
+            .textFieldStyle(.roundedBorder)
+            .multilineTextAlignment(.trailing)
+            .monospacedDigit()
+            .frame(width: width)
+            .focused($focused)
+            .onSubmit(commit)
+            .onChange(of: focused) { _, isFocused in if !isFocused { commit() } }
+            .onChange(of: value) { _, newValue in if !focused { text = String(newValue) } }
+    }
+
+    private func commit() {
+        let parsed = Int(text.trimmingCharacters(in: .whitespaces)) ?? value
+        let clamped = min(max(parsed, range.lowerBound), range.upperBound)
+        value = clamped
+        text = String(clamped)
     }
 }
