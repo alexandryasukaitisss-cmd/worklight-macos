@@ -154,7 +154,7 @@ struct SettingsView: View {
             .labelsHidden()
             .accessibilityValue("\(value.wrappedValue)\(unit)")
             HStack(spacing: 3) {
-                NumericField(value: value, range: range, width: range.upperBound > 999 ? 56 : 44)
+                NumericField(value: value, range: range, width: range.upperBound > 999 ? 56 : 44, label: title)
                 Text(unit.trimmingCharacters(in: .whitespaces))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -187,13 +187,15 @@ private struct NumericField: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let width: CGFloat
+    let label: String
     @State private var text: String
     @FocusState private var focused: Bool
 
-    init(value: Binding<Int>, range: ClosedRange<Int>, width: CGFloat) {
+    init(value: Binding<Int>, range: ClosedRange<Int>, width: CGFloat, label: String) {
         _value = value
         self.range = range
         self.width = width
+        self.label = label
         _text = State(initialValue: String(value.wrappedValue))
     }
 
@@ -204,6 +206,7 @@ private struct NumericField: View {
             .monospacedDigit()
             .frame(width: width)
             .focused($focused)
+            .accessibilityLabel(label)
             .onSubmit(commit)
             .onChange(of: focused) { _, isFocused in if !isFocused { commit() } }
             .onChange(of: value) { _, newValue in if !focused { text = String(newValue) } }
