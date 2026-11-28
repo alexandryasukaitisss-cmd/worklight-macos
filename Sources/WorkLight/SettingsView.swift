@@ -86,7 +86,7 @@ struct SettingsView: View {
                     }
                     slider("Brightness", icon: "sun.max", value: $draft.normalBrightness, range: 1...100, unit: "%")
                     if draft.normalStyle == .white {
-                        slider("Color Temp", icon: "thermometer.medium", value: $draft.kelvin, range: 1700...6500, step: 1, unit: " K")
+                        slider("Color Temp", icon: "thermometer.medium", value: $draft.kelvin, range: 1700...6500, step: 100, unit: " K")
                     } else {
                         ColorPicker("Lamp Color", selection: color, supportsOpacity: false)
                     }
@@ -116,7 +116,8 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
         }
-        .frame(width: 520, height: 610)
+        .frame(width: 520)
+        .frame(minHeight: 610)
     }
 
     private var canSave: Bool {
@@ -150,6 +151,7 @@ struct SettingsView: View {
                 .accessibilityHidden(true)
             Text(title)
                 .frame(width: 92, alignment: .leading)
+                .accessibilityHidden(true)
             Slider(value: doubleBinding, in: Double(range.lowerBound)...Double(range.upperBound), step: step) {
                 Text(title)
             }
@@ -165,6 +167,7 @@ struct SettingsView: View {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .frame(width: 14, alignment: .leading)
+                    .accessibilityHidden(true)
             }
         }
     }
