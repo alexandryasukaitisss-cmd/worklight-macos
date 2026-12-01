@@ -243,6 +243,16 @@ func rejectsInvalidCredential(_ text: String) {
     let model = configuredController(client: stub.client, defaults: defaults)
     let delegate = MenuBarDelegate(lamp: model)
 
+    let previousLanguage = UserDefaults.standard.object(forKey: AppLanguage.defaultsKey)
+    defer {
+        if let previousLanguage {
+            UserDefaults.standard.set(previousLanguage, forKey: AppLanguage.defaultsKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: AppLanguage.defaultsKey)
+        }
+    }
+    UserDefaults.standard.set(AppLanguage.en.rawValue, forKey: AppLanguage.defaultsKey)
+
     await model.refresh()
     let menu = delegate.makeMenu()
     let entry = try #require(menu.item(withTitle: "Turn Off"))
@@ -254,4 +264,7 @@ func rejectsInvalidCredential(_ text: String) {
     }
     #expect(model.status == .ready(.off, .off))
     #expect(delegate.makeMenu().item(withTitle: "Turn Off")?.state == .on)
+
+    UserDefaults.standard.set(AppLanguage.ru.rawValue, forKey: AppLanguage.defaultsKey)
+    #expect(delegate.makeMenu().item(withTitle: "Выключить")?.state == .on)
 }

@@ -481,27 +481,28 @@ public struct CommitUpdateRowView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Version \(updater.localVersion) · commit \(updater.localShortSHA)")
+                    Text(L("Version \(updater.localVersion) · commit \(updater.localShortSHA)", "Версия \(updater.localVersion) · коммит \(updater.localShortSHA)"))
                         .font(.callout)
+                        .monospacedDigit()
                     statusSubtitle
                 }
                 Spacer()
                 if let candidate = updater.availableUpdate {
-                    Button("Update to \(candidate.shortSHA)") {
+                    Button(L("Update to \(candidate.shortSHA)", "Обновить до \(candidate.shortSHA)")) {
                         updater.installAvailableUpdate()
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
                     .disabled(updater.isBusy)
                 } else {
-                    Button("Check for Updates") {
+                    Button(L("Check for Updates", "Проверить обновления")) {
                         updater.checkForUpdates(manual: true)
                     }
                     .controlSize(.small)
                     .disabled(updater.isBusy)
                 }
             }
-            Toggle("Check GitHub commits automatically", isOn: Binding(
+            Toggle(L("Check GitHub commits automatically", "Автоматически проверять коммиты на GitHub"), isOn: Binding(
                 get: { updater.autoCheckEnabled },
                 set: { updater.autoCheckEnabled = $0 }
             ))
@@ -513,28 +514,28 @@ public struct CommitUpdateRowView: View {
     private var statusSubtitle: some View {
         switch updater.state {
         case .idle:
-            Text("Checks the latest commit on main on GitHub.")
+            Text(L("Checks the latest commit on main on GitHub.", "Проверяет свежие коммиты в ветке main на GitHub."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         case .checking:
             HStack(spacing: 5) {
                 ProgressView().controlSize(.mini)
-                Text("Checking latest GitHub commit…")
+                Text(L("Checking latest GitHub commit…", "Проверяю последний коммит на GitHub…"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         case .upToDate(let sha):
-            Text("Up to date (\(sha)).")
+            Text(L("Up to date (\(sha)).", "Установлена актуальная сборка (\(sha))."))
                 .font(.caption)
                 .foregroundStyle(.green)
         case .buildPending(let sha):
-            Text("Commit \(sha) is building in GitHub Actions — try again in a minute.")
+            Text(L("Commit \(sha) is building in GitHub Actions — try again in a minute.", "Коммит \(sha) собирается в GitHub Actions — попробуйте через минуту."))
                 .font(.caption)
                 .foregroundStyle(.orange)
         case .available(let info):
             Text(info.commitTitle.isEmpty
-                ? "New commit \(info.shortSHA) available."
-                : "New commit \(info.shortSHA): \(info.commitTitle)")
+                ? L("New commit \(info.shortSHA) available.", "Доступен новый коммит \(info.shortSHA).")
+                : L("New commit \(info.shortSHA): \(info.commitTitle)", "Новый коммит \(info.shortSHA): \(info.commitTitle)"))
                 .font(.caption)
                 .foregroundStyle(.blue)
                 .lineLimit(2)

@@ -6,35 +6,51 @@ struct SettingsView: View {
     @State var draft: LampSettings
     @State var hasStoredToken: Bool
     @ObservedObject var updater: GitHubCommitUpdater
+    @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
     @State private var tokenInput: String = ""
     @State private var tokenError: String?
 
     let save: (LampSettings, String?) -> String?
     let clearToken: () -> Void
     let cancel: () -> Void
+    var onLanguageChanged: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Form {
+                Section(L("General", "Общие")) {
+                    LabeledContent(L("Language", "Язык интерфейса")) {
+                        Picker(L("Language", "Язык интерфейса"), selection: $appLanguage) {
+                            ForEach(AppLanguage.allCases) { lang in
+                                Text(lang.title).tag(lang.rawValue)
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(width: 160)
+                    }
+                }
+
                 Section("Home Assistant") {
-                    LabeledContent("Base URL") {
+                    LabeledContent(L("Base URL", "Адрес сервера")) {
                         TextField("http://homeassistant.local:8123", text: $draft.endpoint.baseURLString)
                             .textFieldStyle(.roundedBorder)
                             .monospacedDigit()
                     }
-                    LabeledContent("Light Entity") {
+                    LabeledContent(L("Light Entity", "Объект лампы")) {
                         TextField("light.office_lamp", text: $draft.endpoint.entityID)
                             .textFieldStyle(.roundedBorder)
                     }
-                    LabeledContent("Access Token") {
+                    LabeledContent(L("Access Token", "Токен доступа")) {
                         HStack(spacing: 6) {
                             SecureField(
-                                hasStoredToken ? "Stored in Keychain (leave blank to keep)" : "Paste Long-Lived Access Token",
+                                hasStoredToken
+                                    ? L("Stored in Keychain (leave blank to keep)", "Сохранён в Связке ключей (оставьте пустым)")
+                                    : L("Paste Long-Lived Access Token", "Вставьте Long-Lived Access Token"),
                                 text: $tokenInput
                             )
                             .textFieldStyle(.roundedBorder)
                             if hasStoredToken {
-                                Button("Clear") {
+                                Button(L("Clear", "Очистить")) {
                                     clearToken()
                                     hasStoredToken = false
                                     tokenInput = ""
@@ -42,41 +58,43 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    Toggle("Use Yeelight / Xiaomi Miot Color & Day effects", isOn: $draft.endpoint.useMiotEffects)
+                    Toggle(L("Use Yeelight / Xiaomi Miot Color & Day effects", "Эффекты Color и Day для Yeelight / Xiaomi Miot"), isOn: $draft.endpoint.useMiotEffects)
                 }
 
-                Section("On-Air Signals") {
-                    slider("Busy (Red)", icon: "minus.circle.fill", tint: .red, value: $draft.busyBrightness, range: 1...100, unit: "%")
-                    slider("Available", icon: "checkmark.circle.fill", tint: .green, value: $draft.freeBrightness, range: 1...100, unit: "%")
+                Section(L("On-Air Signals", "Сигналы статуса")) {
+                    slider(L("Busy (Red)", "Занят (красный)"), icon: "minus.circle.fill", tint: .red, value: $draft.busyBrightness, range: 1...100, unit: "%")
+                    slider(L("Available", "Свободен"), icon: "checkmark.circle.fill", tint: .green, value: $draft.freeBrightness, range: 1...100, unit: "%")
                 }
 
                 Section {
-                    Toggle("Switch to Busy automatically when microphone is active", isOn: $draft.autoBusyOnMicrophone)
+                    Toggle(L("Switch to Busy automatically when microphone is active", "Автоматически включать «Занят» при активном микрофоне"), isOn: $draft.autoBusyOnMicrophone)
                     if draft.autoBusyOnMicrophone {
-                        LabeledContent("After call ends") {
-                            Picker("After call ends", selection: $draft.callReturnBehavior) {
+                        LabeledContent(L("After call ends", "После завершения звонка")) {
+                            Picker(L("After call ends", "После завершения звонка"), selection: $draft.callReturnBehavior) {
                                 ForEach(CallReturnBehavior.allCases, id: \.self) { behavior in
-                                    Text(behavior.title).tag(behavior)
+                                    Text(localizedBehaviorTitle(behavior)).tag(behavior)
                                 }
                             }
                             .labelsHidden()
                         }
                     }
                 } header: {
-                    Text("Automatic Call Detection (Local)")
+                    Text(L("Automatic Call Detection (Local)", "Автоопределение звонков (локально)"))
                 } footer: {
                     if draft.autoBusyOnMicrophone {
-                        Text("Reads CoreAudio hardware active state only — no audio is captured and no microphone permission is required.")
+                        Text(L("Reads CoreAudio hardware active state only — no audio is captured and no microphone permission is required.", "Читает только аппаратный статус CoreAudio — звук не записывается, доступ к микрофону не требуется."))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
 
-                Section("Normal Light") {
-                    LabeledContent("Mode") {
-                        Picker("Mode", selection: $draft.normalStyle) {
-                            Text("White").tag(LampSettings.NormalStyle.white)
-                            Text("Color").tag(LampSettings.NormalStyle.color)
+                Section(L("Normal Light", "Обычный свет")) {
+                    LabeledContent(L("Mode", "Режим")) {
+                        Picker(L("Mode", "Режим"), selection: $draft.normalStyle) {
+                            Text(L("White", "Белый")).tag(LampSettings.NormalStyle.white)
+                            Text(L("Color", "Цвет")).tag(LampSettings.NormalStyle.color)
                         }
                         .labelsHidden()
                         .pickerStyle(.segmented)
@@ -84,15 +102,15 @@ struct SettingsView: View {
                             if style == .white && draft.normalRGB == 0 { draft.normalRGB = RGB.violet.packed }
                         }
                     }
-                    slider("Brightness", icon: "sun.max", value: $draft.normalBrightness, range: 1...100, unit: "%")
+                    slider(L("Brightness", "Яркость"), icon: "sun.max", value: $draft.normalBrightness, range: 1...100, unit: "%")
                     if draft.normalStyle == .white {
-                        slider("Color Temp", icon: "thermometer.medium", value: $draft.kelvin, range: 1700...6500, step: 100, unit: " K")
+                        slider(L("Color Temp", "Температура"), icon: "thermometer.medium", value: $draft.kelvin, range: 1700...6500, step: 100, unit: " K")
                     } else {
-                        ColorPicker("Lamp Color", selection: color, supportsOpacity: false)
+                        ColorPicker(L("Lamp Color", "Цвет лампы"), selection: color, supportsOpacity: false)
                     }
                 }
 
-                Section("Updates") {
+                Section(L("Updates", "Обновления")) {
                     CommitUpdateRowView(updater: updater)
                 }
             }
@@ -105,9 +123,9 @@ struct SettingsView: View {
                         .font(.callout)
                 }
                 Spacer()
-                Button("Cancel", action: cancel)
+                Button(L("Cancel", "Отмена"), action: cancel)
                     .keyboardShortcut(.cancelAction)
-                Button("Save") {
+                Button(L("Save", "Сохранить")) {
                     tokenError = save(draft, tokenInput)
                 }
                 .keyboardShortcut(.defaultAction)
@@ -116,8 +134,21 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
         }
-        .frame(width: 520)
-        .frame(minHeight: 610)
+        .frame(width: 530)
+        .frame(minHeight: 650)
+        .id(appLanguage)
+        .onChange(of: appLanguage) { _, _ in
+            onLanguageChanged?()
+        }
+    }
+
+    private func localizedBehaviorTitle(_ behavior: CallReturnBehavior) -> String {
+        switch behavior {
+        case .previous: L("Restore previous state", "Вернуть прошлое состояние")
+        case .free: L("Switch to Available (Green)", "Переключить на «Свободен» (зелёный)")
+        case .normal: L("Switch to Normal Light", "Переключить на обычный свет")
+        case .off: L("Turn Off", "Выключить")
+        }
     }
 
     private var canSave: Bool {
@@ -126,9 +157,15 @@ struct SettingsView: View {
 
     private var validationMessage: String? {
         if let tokenError { return tokenError }
-        if draft.endpoint.normalizedBaseURL == nil { return "Enter a valid http:// or https:// Home Assistant URL." }
-        if draft.endpoint.normalizedEntityID == nil { return "Entity ID must look like light.office_lamp." }
-        if !draft.isValid { return "Choose a color brighter than black." }
+        if draft.endpoint.normalizedBaseURL == nil {
+            return L("Enter a valid http:// or https:// Home Assistant URL.", "Введите корректный URL Home Assistant (http:// или https://).")
+        }
+        if draft.endpoint.normalizedEntityID == nil {
+            return L("Entity ID must look like light.office_lamp.", "ID объекта должен выглядеть как light.office_lamp.")
+        }
+        if !draft.isValid {
+            return L("Choose a color brighter than black.", "Выберите цвет ярче чёрного.")
+        }
         return nil
     }
 
@@ -146,7 +183,7 @@ struct SettingsView: View {
                 .frame(width: 16)
                 .accessibilityHidden(true)
             Text(title)
-                .frame(width: 92, alignment: .leading)
+                .frame(width: 112, alignment: .leading)
                 .accessibilityHidden(true)
             Slider(value: doubleBinding, in: Double(range.lowerBound)...Double(range.upperBound), step: step) {
                 Text(title)

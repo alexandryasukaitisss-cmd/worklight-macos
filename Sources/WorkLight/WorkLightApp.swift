@@ -132,9 +132,29 @@ public final class MenuBarDelegate: NSObject, NSApplicationDelegate {
             image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
         }
         item.button?.image = image
-        let callBadge = lamp.settings.autoBusyOnMicrophone && lamp.isCallActive ? " · Mic Active" : ""
-        item.button?.toolTip = "WorkLight · \(lamp.status.title)\(callBadge)"
-        item.button?.setAccessibilityValue(lamp.status.title)
+        let callBadge = lamp.settings.autoBusyOnMicrophone && lamp.isCallActive ? L(" · Mic Active", " · Микрофон активен") : ""
+        let localizedStatus = localizedStatusTitle(lamp.status)
+        item.button?.toolTip = "WorkLight · \(localizedStatus)\(callBadge)"
+        item.button?.setAccessibilityValue(localizedStatus)
+    }
+
+    private func localizedSceneTitle(_ scene: LampScene) -> String {
+        switch scene {
+        case .busy: L("Busy", "Занят")
+        case .free: L("Available", "Свободен")
+        case .normal: L("Normal Light", "Обычный свет")
+        case .off: L("Turn Off", "Выключить")
+        }
+    }
+
+    private func localizedStatusTitle(_ status: LampController.Status) -> String {
+        switch status {
+        case .unconfigured: L("Not Configured", "Не настроено")
+        case .reading: L("Reading…", "Чтение…")
+        case .applying: L("Applying…", "Применение…")
+        case let .ready(scene, _): scene == .off ? L("Off", "Выключена") : localizedSceneTitle(scene)
+        case .problem: L("Connection Problem", "Ошибка связи")
+        }
     }
 
     private func icon(for scene: LampScene, tinted: Bool) -> NSImage? {
@@ -156,11 +176,13 @@ public final class MenuBarDelegate: NSObject, NSApplicationDelegate {
     public func makeMenu() -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
-        let statusItem = NSMenuItem(title: lamp.status.title, action: nil, keyEquivalent: "")
+        let statusItem = NSMenuItem(title: localizedStatusTitle(lamp.status), action: nil, keyEquivalent: "")
         statusItem.isEnabled = false
         menu.addItem(statusItem)
         if lamp.settings.autoBusyOnMicrophone {
-            let micState = lamp.isCallActive ? "Auto-Busy: Mic Active" : "Auto-Busy: Watching Mic"
+            let micState = lamp.isCallActive
+                ? L("Auto-Busy: Mic Active", "Авто-Занят: микрофон активен")
+                : L("Auto-Busy: Watching Mic", "Авто-Занят: слежу за микрофоном")
             let autoItem = NSMenuItem(title: micState, action: nil, keyEquivalent: "")
             autoItem.isEnabled = false
             menu.addItem(autoItem)
@@ -168,7 +190,7 @@ public final class MenuBarDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         for (index, scene) in LampScene.allCases.enumerated() {
             let entry = NSMenuItem(
-                title: scene == .off ? "Turn Off" : scene.title,
+                title: localizedSceneTitle(scene),
                 action: #selector(selectScene(_:)),
                 keyEquivalent: ""
             )
@@ -180,15 +202,15 @@ public final class MenuBarDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(entry)
         }
         menu.addItem(.separator())
-        menu.addItem(menuItem("Settings…", #selector(showSettings), key: ","))
+        menu.addItem(menuItem(L("Settings…", "Настройки…"), #selector(showSettings), key: ","))
         if let candidate = updater.availableUpdate {
-            menu.addItem(menuItem("Update to \(candidate.shortSHA)…", #selector(installUpdate)))
+            menu.addItem(menuItem(L("Update to \(candidate.shortSHA)…", "Обновить до \(candidate.shortSHA)…"), #selector(installUpdate)))
         } else {
-            menu.addItem(menuItem("Check for Updates…", #selector(checkUpdates)))
+            menu.addItem(menuItem(L("Check for Updates…", "Проверить обновления…"), #selector(checkUpdates)))
         }
-        menu.addItem(menuItem("Refresh Status", #selector(refresh)))
+        menu.addItem(menuItem(L("Refresh Status", "Обновить статус"), #selector(refresh)))
         menu.addItem(.separator())
-        menu.addItem(menuItem("Quit WorkLight", #selector(quit), key: "q"))
+        menu.addItem(menuItem(L("Quit WorkLight", "Выйти из WorkLight"), #selector(quit), key: "q"))
         return menu
     }
 
@@ -243,10 +265,14 @@ public final class MenuBarDelegate: NSObject, NSApplicationDelegate {
             clearToken: { [weak self] in
                 try? self?.tokenStore.deleteToken()
             },
-            cancel: { [weak self] in self?.settingsWindow?.close() }
+            cancel: { [weak self] in self?.settingsWindow?.close() },
+            onLanguageChanged: { [weak self] in
+                self?.settingsWindow?.title = L("WorkLight Settings", "Настройки WorkLight")
+                self?.updateIcon()
+            }
         )
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-        window.title = "WorkLight Settings"
+        window.title = L("WorkLight Settings", "Настройки WorkLight")
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.center()
