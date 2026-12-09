@@ -1,11 +1,11 @@
 # WorkLight
 
-[![CI](https://github.com/alexandryasukaitisss-cmd/worklight-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandryasukaitisss-cmd/worklight-macos/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/alexandryasukaitisss-cmd/worklight-macos)](https://github.com/alexandryasukaitisss-cmd/worklight-macos/releases)
-[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](https://github.com/alexandryasukaitisss-cmd/worklight-macos)
+[![CI](https://github.com/aliaksandryasiukatsis/worklight-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/aliaksandryasiukatsis/worklight-macos/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/aliaksandryasiukatsis/worklight-macos)](https://github.com/aliaksandryasiukatsis/worklight-macos/releases)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](https://github.com/aliaksandryasiukatsis/worklight-macos)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-[Русский](README.ru.md) · [Releases](https://github.com/alexandryasukaitisss-cmd/worklight-macos/releases) · [Apache 2.0](LICENSE)
+[Русский](README.ru.md) · [Releases](https://github.com/aliaksandryasiukatsis/worklight-macos/releases) · [Apache 2.0](LICENSE)
 
 **A native macOS menu bar On-Air / Busy Light controller for any Home Assistant RGB lamp — with optional local automatic Busy mode when your microphone is active.**
 
@@ -26,12 +26,12 @@ Click the menu bar icon to flip your room or desk lamp between **Busy (Red)** an
 ### Homebrew (recommended)
 
 ```sh
-brew install --cask alexandryasukaitisss-cmd/tap/worklight
+brew install --cask aliaksandryasiukatsis/tap/worklight
 ```
 
 ### Direct download
 
-Download `WorkLight-0.2.7-macos-arm64.zip` from [GitHub Releases](https://github.com/alexandryasukaitisss-cmd/worklight-macos/releases), unzip, and move `WorkLight.app` into `/Applications`.
+Download `WorkLight-0.2.7-macos-arm64.zip` from [GitHub Releases](https://github.com/aliaksandryasiukatsis/worklight-macos/releases), unzip, and move `WorkLight.app` into `/Applications`.
 
 > [!NOTE]
 > **First launch on macOS (not Apple-notarized):** Prebuilt releases are ad-hoc signed, so macOS Gatekeeper will show *"Apple could not verify 'WorkLight' is free of malware"* on first launch. To open it once:
@@ -41,7 +41,7 @@ Download `WorkLight-0.2.7-macos-arm64.zip` from [GitHub Releases](https://github
 ### Build from source (macOS 14+, Swift 6)
 
 ```sh
-git clone https://github.com/alexandryasukaitisss-cmd/worklight-macos.git
+git clone https://github.com/aliaksandryasiukatsis/worklight-macos.git
 cd worklight-macos
 chmod +x script/build_and_run.sh
 ./script/build_and_run.sh --run

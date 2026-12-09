@@ -1,11 +1,11 @@
 # WorkLight
 
-[![CI](https://github.com/alexandryasukaitisss-cmd/worklight-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandryasukaitisss-cmd/worklight-macos/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/alexandryasukaitisss-cmd/worklight-macos)](https://github.com/alexandryasukaitisss-cmd/worklight-macos/releases)
-[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](https://github.com/alexandryasukaitisss-cmd/worklight-macos)
+[![CI](https://github.com/aliaksandryasiukatsis/worklight-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/aliaksandryasiukatsis/worklight-macos/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/aliaksandryasiukatsis/worklight-macos)](https://github.com/aliaksandryasiukatsis/worklight-macos/releases)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](https://github.com/aliaksandryasiukatsis/worklight-macos)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-[English](README.md) · [Релизы](https://github.com/alexandryasukaitisss-cmd/worklight-macos/releases) · [Apache 2.0](LICENSE)
+[English](README.md) · [Релизы](https://github.com/aliaksandryasiukatsis/worklight-macos/releases) · [Apache 2.0](LICENSE)
 
 **Нативное macOS-приложение в menu bar для управления RGB-лампой «Занят / Свободен» (On-Air / Busy Light) через Home Assistant — с опциональным автоматическим включением красного света на время звонков.**
 
@@ -26,12 +26,12 @@
 ### Homebrew (рекомендуется)
 
 ```sh
-brew install --cask alexandryasukaitisss-cmd/tap/worklight
+brew install --cask aliaksandryasiukatsis/tap/worklight
 ```
 
 ### Прямое скачивание
 
-Скачайте `WorkLight-0.2.7-macos-arm64.zip` из [GitHub Releases](https://github.com/alexandryasukaitisss-cmd/worklight-macos/releases), распакуйте и перенесите `WorkLight.app` в `/Applications`.
+Скачайте `WorkLight-0.2.7-macos-arm64.zip` из [GitHub Releases](https://github.com/aliaksandryasiukatsis/worklight-macos/releases), распакуйте и перенесите `WorkLight.app` в `/Applications`.
 
 > [!NOTE]
 > **Первый запуск на macOS (без платной нотаризации Apple):** Готовые сборки подписаны ad-hoc, поэтому при первом запуске Gatekeeper покажет предупреждение *«Apple не удалось подтвердить, что файл «WorkLight» не содержит вредоносного ПО»*. Чтобы открыть один раз:
@@ -41,7 +41,7 @@ brew install --cask alexandryasukaitisss-cmd/tap/worklight
 ### Сборка из исходников (macOS 14+, Swift 6)
 
 ```sh
-git clone https://github.com/alexandryasukaitisss-cmd/worklight-macos.git
+git clone https://github.com/aliaksandryasiukatsis/worklight-macos.git
 cd worklight-macos
 chmod +x script/build_and_run.sh
 ./script/build_and_run.sh --run

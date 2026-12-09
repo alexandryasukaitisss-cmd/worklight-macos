@@ -20,7 +20,7 @@ public final class MenuBarDelegate: NSObject, NSApplicationDelegate {
     private let tokenStore: TokenStore
     private let callMonitor: CallActivitySource
     private let updater = GitHubCommitUpdater(
-        repository: "alexandryasukaitisss-cmd/worklight-macos",
+        repository: "aliaksandryasiukatsis/worklight-macos",
         bundleName: "WorkLight.app",
         executableName: "WorkLight"
     )
